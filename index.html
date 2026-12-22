@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chatbot AI Sales</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#17202a;font-family:system-ui,sans-serif}
+header{background:#116b58;color:white;padding:18px}h1{font-size:20px;margin:0}header p{font-size:13px;margin:5px 0 0}
+main{max-width:760px;margin:16px auto;padding:0 12px}.card{background:white;border-radius:16px;overflow:hidden;box-shadow:0 3px 18px #0001}
+#chat{height:52vh;min-height:320px;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:88%;padding:12px;border-radius:14px;white-space:pre-wrap;line-height:1.45;font-size:14px}.bot{background:#eef2f5;align-self:flex-start}.user{background:#d8f5e6;align-self:flex-end}
+form{display:flex;gap:8px;padding:12px;border-top:1px solid #eee}input,textarea{width:100%;padding:11px;border:1px solid #ccd3d9;border-radius:10px;font:inherit}form input{flex:1;min-width:0}button{background:#116b58;color:white;border:0;border-radius:10px;padding:12px 16px;font-weight:600}
+.settings{margin-top:14px;padding:16px;background:white;border-radius:16px}.settings h2{font-size:16px;margin-top:0}.settings label{font-size:13px;display:block;margin:10px 0 5px}.hint{font-size:12px;color:#667;line-height:1.5}
+</style></head><body>
+<header><h1>Chatbot AI Sales Indonesia</h1><p>Asisten penjualan toko Anda • Powered by AI</p></header>
+<main><section class="card"><div id="chat"><div class="msg bot">Halo Kak 😊 Saya asisten toko. Silakan tanya produk, manfaat, ide promosi, atau cara membeli.</div></div>
+<form id="form"><input id="message" placeholder="Tulis pertanyaan pelanggan..." required><button id="send">Kirim</button></form></section>
+<section class="settings"><h2>Profil toko dan produk</h2>
+<label>Nama toko</label><input id="shop" value="Toko Anda">
+<label>Daftar produk</label><input id="products" value="Panci, toples, produk rumah tangga, Bolu Pisang Bapak Adang Cipanas">
+<label>Informasi harga, stok, dan pemesanan (isi sesuai fakta)</label><textarea id="productInfo" rows="3">Harga dan stok selalu dikonfirmasi admin. Untuk pemesanan, hubungi admin toko.</textarea>
+<p class="hint">Data ini dikirim bersama pertanyaan ke backend chatbot. Jangan masukkan data pribadi pelanggan atau informasi rahasia. API key disimpan di server, bukan di halaman web.</p></section></main>
+<script>
+const chat=document.getElementById('chat'),form=document.getElementById('form'),message=document.getElementById('message');
+let history=[];
+function bubble(t,role){const d=document.createElement('div');d.className='msg '+(role==='assistant'?'bot':'user');d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+form.addEventListener('submit',async e=>{e.preventDefault();const t=message.value.trim();if(!t)return;message.value='';bubble(t,'user');const btn=document.getElementById('send');btn.disabled=true;btn.textContent='Menjawab…';
+try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:t,history,shop:document.getElementById('shop').value,products:document.getElementById('products').value,productInfo:document.getElementById('productInfo').value})});const data=await r.json();if(!r.ok)throw new Error(data.error||'Ada masalah');bubble(data.reply,'assistant');history.push({role:'user',content:t},{role:'assistant',content:data.reply});history=history.slice(-12)}catch(err){bubble('Kendala: '+err.message,'assistant')}finally{btn.disabled=false;btn.textContent='Kirim'}});
+</script></body></html>
